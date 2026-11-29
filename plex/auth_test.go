@@ -30,7 +30,7 @@ func TestPMSToken(t *testing.T) {
 	}))
 
 	ptvc := fakePlexTVClient{
-		devices: []plextv.Device{{ClientIdentifier: "my-pms-server-id", Token: "my-pms-server-token"}},
+		devices: []plextv.Resource{{ClientIdentifier: "my-pms-server-id", AccessToken: "my-pms-server-token"}},
 	}
 
 	token, err := Token(context.Background(), ts.URL, ptvc)
@@ -45,7 +45,7 @@ func TestPMSToken(t *testing.T) {
 var _ PlexTVClient = fakePlexTVClient{}
 
 type fakePlexTVClient struct {
-	devices []plextv.Device
+	devices []plextv.Resource
 	err     error
 }
 
@@ -53,6 +53,6 @@ func (f fakePlexTVClient) User(_ context.Context) (plextv.User, error) {
 	return plextv.User{}, f.err
 }
 
-func (f fakePlexTVClient) MediaServers(_ context.Context) ([]plextv.Device, error) {
+func (f fakePlexTVClient) MediaServers(_ context.Context) ([]plextv.Resource, error) {
 	return f.devices, f.err
 }

@@ -14,9 +14,16 @@ var (
 		{Name: "my device #2", Token: "token-00000000000002"},
 		{Name: "my device #3", Token: "token-00000000000003"},
 	}
+	resourcesResponse = []Resource{
+		{Name: "my device #1", AccessToken: "token-00000000000001", Product: "Plex Media Server", ClientIdentifier: "client-00000000000001"},
+		{Name: "my device #2", AccessToken: "token-00000000000002"},
+		{Name: "my device #3", AccessToken: "token-00000000000003"},
+	}
+
 	fakePlexTVServer = testutils.TestServer{Responses: map[string]testutils.PathResponse{
-		"/api/v2/user":    {http.MethodGet: testutils.Response{Body: User{Username: "user"}, StatusCode: http.StatusOK}},
-		"/api/v2/devices": {http.MethodGet: testutils.Response{Body: devicesResponse, StatusCode: http.StatusOK}},
+		"/api/v2/user":      {http.MethodGet: testutils.Response{Body: User{Username: "user"}, StatusCode: http.StatusOK}},
+		"/api/v2/devices":   {http.MethodGet: testutils.Response{Body: devicesResponse, StatusCode: http.StatusOK}},
+		"/api/v2/resources": {http.MethodGet: testutils.Response{Body: resourcesResponse, StatusCode: http.StatusOK}},
 	}}
 )
 
@@ -79,15 +86,15 @@ func TestClient_MediaServers(t *testing.T) {
 	cfg.V2URL = ts.URL
 	c := cfg.Client(ctx, cfg.TokenSource(WithToken(legacyToken)))
 
-	devs, err := c.MediaServers(ctx)
+	pms, err := c.MediaServers(ctx)
 	if err != nil {
 		t.Fatalf("MediaServers error: %v", err)
 	}
-	if got := len(devs); got != 1 {
-		t.Fatalf("expected 1 devices, got %d", len(devs))
+	if got := len(pms); got != 1 {
+		t.Fatalf("expected 1 devices, got %d", len(pms))
 	}
 	want := "client-00000000000001"
-	if got := devs[0].ClientIdentifier; got != want {
+	if got := pms[0].ClientIdentifier; got != want {
 		t.Fatalf("unexpected client ID. want: %s, got: %s", want, got)
 	}
 

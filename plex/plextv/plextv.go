@@ -86,6 +86,19 @@ func (c Client) Resources(ctx context.Context, values url.Values) ([]Resource, e
 	return resources, nil
 }
 
+// MediaServers is a convenience function that returns all Plex Media Servers registered under the provided token
+func (c Client) MediaServers(ctx context.Context) ([]Resource, error) {
+	// get all resources
+	resources, err := c.Resources(ctx, nil)
+	if err == nil {
+		// remove anything other than Plex Media Servers
+		resources = slices.DeleteFunc(resources, func(device Resource) bool {
+			return device.Product != "Plex Media Server"
+		})
+	}
+	return resources, err
+}
+
 // Devices return all devices visible for the current token. It's the response to /api/v2/devices endpoint.
 //
 // Use values to filter the results. According to the [Plex API documentation], the following values are supported:
@@ -121,19 +134,6 @@ func (c Client) Devices(ctx context.Context, values url.Values) ([]Device, error
 	}
 
 	return devices, nil
-}
-
-// MediaServers is a convenience function that returns all Plex Media Servers registered under the provided token
-func (c Client) MediaServers(ctx context.Context) ([]Device, error) {
-	// get all devices
-	devices, err := c.Devices(ctx, nil)
-	if err == nil {
-		// remove any non-Plex Media Server devices
-		devices = slices.DeleteFunc(devices, func(device Device) bool {
-			return device.Product != "Plex Media Server"
-		})
-	}
-	return devices, err
 }
 
 // RegisteredDevices is similar to Devices, but calls the legacy /devices.xml endpoint.

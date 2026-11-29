@@ -12,7 +12,7 @@ import (
 
 type PlexTVClient interface {
 	User(ctx context.Context) (plextv.User, error)
-	MediaServers(ctx context.Context) ([]plextv.Device, error)
+	MediaServers(ctx context.Context) ([]plextv.Resource, error)
 }
 
 // Token returns a (legacy) Plex Media Server token for the server at the provided URL.
@@ -66,7 +66,7 @@ func deviceToken(ctx context.Context, id string, client PlexTVClient) (string, e
 		if device.ClientIdentifier == id {
 			// We don't need the user information here.
 			// This just updates the device information with the PlexTV services.
-			return device.Token, nil
+			return device.AccessToken, nil
 		}
 	}
 
