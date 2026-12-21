@@ -1864,17 +1864,36 @@ type MediaCover struct {
 // MediaCoverTypes defines model for MediaCoverTypes.
 type MediaCoverTypes string
 
+// MediaInfoAudioStreamResource defines model for MediaInfoAudioStreamResource.
+type MediaInfoAudioStreamResource struct {
+	Bitrate          *int64   `json:"bitrate,omitempty"`
+	ChannelPositions *string  `json:"channelPositions"`
+	Channels         *float64 `json:"channels,omitempty"`
+	Codec            *string  `json:"codec"`
+	Language         *string  `json:"language"`
+	Profile          *string  `json:"profile"`
+	Title            *string  `json:"title"`
+}
+
 // MediaInfoResource defines model for MediaInfoResource.
 type MediaInfoResource struct {
-	AudioBitrate          *int64   `json:"audioBitrate,omitempty"`
-	AudioChannels         *float64 `json:"audioChannels,omitempty"`
-	AudioCodec            *string  `json:"audioCodec"`
-	AudioLanguages        *string  `json:"audioLanguages"`
-	AudioStreamCount      *int32   `json:"audioStreamCount,omitempty"`
-	Id                    *int32   `json:"id,omitempty"`
-	Resolution            *string  `json:"resolution"`
-	RunTime               *string  `json:"runTime"`
-	ScanType              *string  `json:"scanType"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioBitrate *int64 `json:"audioBitrate,omitempty"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioChannels *float64 `json:"audioChannels,omitempty"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioCodec *string `json:"audioCodec"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioLanguages *string `json:"audioLanguages"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	AudioStreamCount *int32                             `json:"audioStreamCount,omitempty"`
+	AudioStreams     *[]MediaInfoAudioStreamResource    `json:"audioStreams"`
+	Id               *int32                             `json:"id,omitempty"`
+	Resolution       *string                            `json:"resolution"`
+	RunTime          *string                            `json:"runTime"`
+	ScanType         *string                            `json:"scanType"`
+	SubtitleStreams  *[]MediaInfoSubtitleStreamResource `json:"subtitleStreams"`
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 	Subtitles             *string  `json:"subtitles"`
 	VideoBitDepth         *int32   `json:"videoBitDepth,omitempty"`
 	VideoBitrate          *int64   `json:"videoBitrate,omitempty"`
@@ -1882,6 +1901,15 @@ type MediaInfoResource struct {
 	VideoDynamicRange     *string  `json:"videoDynamicRange"`
 	VideoDynamicRangeType *string  `json:"videoDynamicRangeType"`
 	VideoFps              *float64 `json:"videoFps,omitempty"`
+}
+
+// MediaInfoSubtitleStreamResource defines model for MediaInfoSubtitleStreamResource.
+type MediaInfoSubtitleStreamResource struct {
+	Forced          *bool   `json:"forced"`
+	Format          *string `json:"format"`
+	HearingImpaired *bool   `json:"hearingImpaired"`
+	Language        *string `json:"language"`
+	Title           *string `json:"title"`
 }
 
 // MediaManagementConfigResource defines model for MediaManagementConfigResource.
@@ -3045,7 +3073,7 @@ type GetFeedV3CalendarRadarrIcsParams struct {
 // PostLoginMultipartBody defines body for PostLogin for multipart/form-data ContentType.
 type PostLoginMultipartBody struct {
 	Password   *string `json:"password,omitempty"`
-	RememberMe *string `json:"rememberMe,omitempty"`
+	RememberMe *bool   `json:"rememberMe,omitempty"`
 	Username   *string `json:"username,omitempty"`
 }
 
@@ -3056,7 +3084,8 @@ type PostLoginParams struct {
 
 // GetLoginSsoParams defines parameters for GetLoginSso.
 type GetLoginSsoParams struct {
-	ReturnUrl *string `form:"returnUrl,omitempty" json:"returnUrl,omitempty"`
+	ReturnUrl  *string `form:"returnUrl,omitempty" json:"returnUrl,omitempty"`
+	RememberMe *bool   `form:"rememberMe,omitempty" json:"rememberMe,omitempty"`
 }
 
 // PostApiV3AutotaggingJSONRequestBody defines body for PostApiV3Autotagging for application/json ContentType.
@@ -19242,6 +19271,18 @@ func NewGetLoginSsoRequest(server string, params *GetLoginSsoParams) (*http.Requ
 		if params.ReturnUrl != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "returnUrl", *params.ReturnUrl, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RememberMe != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "rememberMe", *params.RememberMe, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
